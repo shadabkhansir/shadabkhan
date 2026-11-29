@@ -70,9 +70,10 @@ verification page.
 Folks Product-Led Growth 2023, MoEngage CELP 2023, CleverTap University
 (6 course certifications, 2026; courses listed as chips under the name),
 HubSpot Academy Email Marketing Certified (2026), HubSpot Marketing Hub
-Software Certified (2026).
+Software Certified (2026), Klaviyo Practitioner (Nov 2026), Braze Certified
+Marketing Specialist (Nov 2026, Credly verify link).
 
-**Hidden until there is proof:** Klaviyo, Google Analytics and Braze sit inside an HTML comment at the end of the credentials list in
+**Hidden until there is proof:** Klaviyo CRM Strategist and Google Analytics sit inside an HTML comment at the end of the credentials list in
 `index.html`. To show one, move it out of the comment, drop its certificate
 image into `certs/`, point its `cred-view` link at it, and add a
 `cred-verify` link if the issuer has one.
