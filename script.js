@@ -171,7 +171,7 @@
   // Any .slider containing a .slider-track list auto-revolves.
   //   data-speed     = pixels per second (default 40)
   //   data-direction = "left" | "right" (default left)
-  // The original <li> items are cloned (aria-hidden) until the track is
+  // The list is copied into an aria-hidden container until the belt is
   // long enough to loop without gaps, so adding or removing items in the
   // HTML needs no other change. Hover / focus pauses a row. Rows also
   // pause while off-screen to save battery.
@@ -181,9 +181,26 @@
 
     var rows = sliders.map(function (el) {
       var track = el.querySelector(".slider-track");
+      // The real list stays in the page once. Visual copies for the loop go
+      // into a sibling container that is hidden from screen readers and
+      // from Google snippets, and the belt holding both is what moves.
+      var belt = null, clones = null;
+      if (track) {
+        belt = document.createElement("div");
+        belt.className = "slider-belt";
+        clones = document.createElement("div");
+        clones.className = "slider-clones";
+        clones.setAttribute("aria-hidden", "true");
+        clones.setAttribute("data-nosnippet", "");
+        track.parentNode.insertBefore(belt, track);
+        belt.appendChild(track);
+        belt.appendChild(clones);
+      }
       var row = {
         el: el,
         track: track,
+        belt: belt,
+        clones: clones,
         speed: parseFloat(el.getAttribute("data-speed")) || 40,
         dir: el.getAttribute("data-direction") === "right" ? -1 : 1,
         pos: 0,
@@ -198,26 +215,21 @@
       return row;
     });
 
-    // (Re)build clones so the track covers one full set + the visible width.
+    // (Re)build copies so the belt covers one full set + the visible width.
     function build(row) {
       if (!row.track) return;
-      var clones = row.track.querySelectorAll("[data-clone]");
-      for (var i = 0; i < clones.length; i++) clones[i].parentNode.removeChild(clones[i]);
-
-      var originals = Array.prototype.slice.call(row.track.children);
-      if (!originals.length) return;
+      row.clones.textContent = "";
+      if (!row.track.children.length) return;
 
       row.setWidth = row.track.offsetWidth;          // width of one full set
       if (!row.setWidth) return;
 
       var guard = 0;
-      while (row.track.offsetWidth < row.setWidth + row.el.clientWidth + 1 && guard < 50) {
-        originals.forEach(function (li) {
-          var c = li.cloneNode(true);
-          c.setAttribute("aria-hidden", "true");
-          c.setAttribute("data-clone", "");
-          row.track.appendChild(c);
-        });
+      while (row.belt.offsetWidth < row.setWidth + row.el.clientWidth + 1 && guard < 50) {
+        var copy = row.track.cloneNode(true);
+        copy.removeAttribute("aria-label");
+        copy.setAttribute("role", "presentation");
+        row.clones.appendChild(copy);
         guard++;
       }
       row.pos = row.pos % row.setWidth;
@@ -256,7 +268,7 @@
         if (!r.setWidth || r.hovered || !r.onScreen) return;
         r.pos += r.dir * r.speed * dt;
         r.pos = ((r.pos % r.setWidth) + r.setWidth) % r.setWidth;
-        r.track.style.transform = "translate3d(" + (-r.pos).toFixed(2) + "px,0,0)";
+        r.belt.style.transform = "translate3d(" + (-r.pos).toFixed(2) + "px,0,0)";
       });
       requestAnimationFrame(frame);
     }
