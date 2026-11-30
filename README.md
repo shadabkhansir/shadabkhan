@@ -1,4 +1,4 @@
-# Shadab Khan — Retention, Lifecycle & Growth Portfolio
+# Shadab Khan: CRM & Lifecycle Marketing Portfolio
 
 Single-page portfolio for a senior CRM, Retention & Growth professional. Dark
 editorial design by default with a designed Light theme, a signature animated
